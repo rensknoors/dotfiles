@@ -1,0 +1,13 @@
+{
+  "place": "none",
+  "title": "Changes",
+  "overlay": { "kind": "dialog", "width": 420 },
+  "palette": [
+    {
+      "title": "Changes: Default or Improved…",
+      "command": "mod.open",
+      "args": { "name": "changes-mode" },
+      "words": "git panel lazygit diff"
+    }
+  ]
+}

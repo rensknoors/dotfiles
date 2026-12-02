@@ -1,0 +1,19 @@
+{
+  "place": "none",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Git: open the git panel",
+      "command": "mod.open",
+      "args": {
+        "name": "git-open"
+      },
+      "words": "lazygit changes commit branch stash pull request github focus graph"
+    },
+    {
+      "title": "Git: refresh",
+      "command": "git.refresh",
+      "words": "lazygit changes"
+    }
+  ]
+}

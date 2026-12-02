@@ -34,11 +34,12 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
 - `roundup-tabs/main.js`, the bar's root `h_flex`: right padding from `props()?.pr ?? 10` instead of
   `.px(10)`, because `my-main` puts the skillshare and claude-context toggles right of the bar.
 - `roundup-tabs/main.js`, the Changes panel button: labelled `"Git"` with icon
-  `mods/my-changes/branch.svg`, because that panel is `my-changes`.
+  `mods/git/icons/branch.svg`, because that panel is Git In Changes (mod `git`, see below).
 - `roundup-preview/monospace.js`, a new file of my own: the Monospace syntax palette, copied from
-  `git-diff/highlight.js` (a mod can't import another mod's files). Keep the two in step.
+  my old `git-diff/highlight.js`, which is gone now (`git-diff` is Git In Changes' diff pane). The
+  palette lives only here.
 - `roundup-preview/viewers/text.js`, `codeState`: the editor's `syntax` comes from `editorSyntax()`
-  (Monospace) instead of the theme's ANSI colors, so previews look like the Git diff pane.
+  (Monospace) instead of the theme's ANSI colors, so previews look like my old Git diff pane.
 - `roundup-preview/viewers/json.js`, the tree's `render`: values and keys in the Monospace palette
   instead of ANSI colors.
 
@@ -59,3 +60,24 @@ whole (`rsync --delete`), and so would erase the local changes. Update as a thre
 5. Done when every `// local:` change listed above is still present and `herdr-app check` passes
    for each `roundup-*` mod. `herdr-app status` must also show no errors.
 6. Record the new commit above, then run `~/repos/dotfiles/herdr/sync.sh sync`.
+
+## Git In Changes
+
+The `changes` block in `my-main` is `{"mod": "git"}` from https://github.com/arvi/herdr-mod-git-in-changes
+(folder `herdr/git-in-changes`): a lazygit-style git panel. It replaced my own `my-changes` panel,
+which was deleted together with `git-branch-menu` and my old `git-diff` (they live on in the
+dotfiles git history).
+
+| Mod | Role |
+|---|---|
+| `git` | the panel in `panel-body` > `changes` |
+| `git-diff` | diff pane, split right of the terminal |
+| `git-open` | `cmd-shift-g` popup that opens and focuses the panel |
+| `changes-mode` | palette dialog "Changes: Default or Improved…" (switches the block between `git` and shipped `changes`) |
+
+Installed from commit `33c233c0cd736870bf039bc11b57654f63f54a34`, unchanged (no local changes).
+`keys.json` has `cmd-shift-g` → `mod.open {name: "git-open"}` in `global`.
+
+Runs `git`, `gh pr list` (network), `sh` (hash copy via `pbcopy`) and `lazygit` on `L` (not
+installed on this machine). To update: clone the new commit into an empty scratch folder and copy
+the four mod folders over the live ones; nothing local to keep.

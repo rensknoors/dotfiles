@@ -127,8 +127,8 @@ export default class Tabs extends View {
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
-      // local: the Changes panel is my-changes, labelled "Git" with its branch icon.
-      .when(enabled.includes("changes"), el => el.child(panelButton("changes", "Git", "mods/my-changes/branch.svg")))
+      // local: the Changes panel is the Git In Changes panel (mod `git`), labelled "Git" with its branch icon.
+      .when(enabled.includes("changes"), el => el.child(panelButton("changes", "Git", "mods/git/icons/branch.svg")))
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/roundup-tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
         .child(button("maximize", w.platform === "windows" ? svg(`mods/roundup-tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
         .child(button("close-window", w.platform === "windows" ? svg("mods/roundup-tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))));
