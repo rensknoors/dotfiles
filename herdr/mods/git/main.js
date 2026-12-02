@@ -1040,7 +1040,12 @@ export default class GitPanel extends View {
     // local: sections open and close with a 200ms height animation. A transition runs only between
     // fixed heights, so the body measures itself and the open section gets all of it but the
     // headers. The section that just closed keeps its list until the next change, so it shrinks
-    // with its rows instead of empty.
+    // with its rows instead of empty. Two transitions (one shrinking, one growing) only add up to
+    // the body when they run in step, and the action bar under the body changes height on a switch,
+    // so the body is measured a frame late. So during a switch the opening section also grows into
+    // any space left (flex_grow), and both can be squeezed (shrink, clipped, never under their
+    // header): the sections always add up to the body and the headers below never move.
+    // Unfolding with nothing closing doesn't grow, or it would fill at once instead of animating.
     const open = this.folded ? null : this.section;
     if (open !== this.shownOpen) { this.lastOpen = this.shownOpen; this.shownOpen = open; }
     const listH = this.bodyH === undefined ? null : Math.max(0, this.bodyH - SECTION_HEAD * SECTIONS.length);
@@ -1051,7 +1056,11 @@ export default class GitPanel extends View {
         const head = this.sectionHeader(t, s, active, i);
         if (listH === null) return active ? v_flex().flex_1().min_h(0).child(head).child(this.list(t, s.id, focused)) : head;
         const drawn = active || s.id === this.lastOpen;
-        return v_flex().flex_none().child(head)
+        const grow = active && this.lastOpen != null;
+        return v_flex().when(!drawn, (el) => el.flex_none())
+          .when(drawn, (el) => el.flex_shrink(1).min_h(SECTION_HEAD).overflow_hidden())
+          .when(grow, (el) => el.flex_grow(1))
+          .child(head)
           .child(div().id(`git-fold-${s.id}`).flex_none().overflow_hidden().h(active ? listH : 0)
             .transition("height", { duration: 200, easing: "ease-out" })
             .when(drawn, (el) => el.child(v_flex().h(listH).flex_none().child(this.list(t, s.id, focused)))));

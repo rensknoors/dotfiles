@@ -105,6 +105,11 @@ them. Expect exactly these, all in `git/main.js`:
   header's `h`). Each section is its header plus a clipped `git-fold-<id>` box animating between
   0 and that height; the section that just closed (`lastOpen`) keeps its rows while it shrinks.
   Headers stay aligned to the top: aligning them to the bottom made the animation jump.
+  During a switch the opening section's wrapper also has `flex_grow(1)`, and the opening and
+  closing wrappers `flex_shrink(1)`, `min_h(SECTION_HEAD)`, clipped: two transitions drift (start
+  a frame apart, a switch mid-animation, the action bar changing height so `bodyH` arrives a frame
+  late), and without this the headers below would jump. No grow when unfolding with nothing
+  closing (`lastOpen` null), or it would fill at once instead of animating.
 - `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;
