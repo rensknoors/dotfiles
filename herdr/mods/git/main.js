@@ -1085,7 +1085,13 @@ export default class GitPanel extends View {
       .when(i > 0, (el) => el.border_t(1).border_color(t.border))
       .hover((st) => st.bg(t.hover))
       .on_click((_e, cx) => { if (active) { this.folded = true; cx.notify(); } else this.goSection(s.id, cx); }) // local: clicking the open header folds it.
-      .child(icon(active ? "chevron-down" : "chevron-right", 12, active ? t.foreground : t.dim))
+      // local: the chevron cross-fades between right and down in step with the 200ms fold animation
+      // (Herdr animates opacity, not rotation).
+      .child(div().relative().size(12).flex_none()
+        .child(div().id(`git-chev-r-${s.id}`).absolute().inset_0().opacity(active ? 0 : 1).transition("opacity", { duration: 200, easing: "ease-out" })
+          .child(icon("chevron-right", 12, t.dim)))
+        .child(div().id(`git-chev-d-${s.id}`).absolute().inset_0().opacity(active ? 1 : 0).transition("opacity", { duration: 200, easing: "ease-out" })
+          .child(icon("chevron-down", 12, t.foreground))))
       // local: every section has its icon, in its own color.
       .child(icon(s.icon, 13, t[s.color]))
       .child(div().flex_none().text_color(active ? t.foreground : t.muted).when(active, (el) => el.font_semibold()).child(title))
