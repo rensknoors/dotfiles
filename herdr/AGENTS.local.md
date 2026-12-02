@@ -100,6 +100,12 @@ them. Expect exactly these, all in `git/main.js`:
   folded the action bar shows only Keys and section actions don't run. While folded the headers
   sit at the bottom (`justify_end` in `body`), and the first one gets a top border too. Spread over
   `goSection`, `key`, `body`, `sectionHeader` (`on_click`, the border) and `strip`.
+- `body` is rewritten so sections open and close with a 200ms `ease-out` height transition. A
+  transition needs fixed heights, so `body` measures itself (`on_size_change` → `this.bodyH`) and
+  the open section's list gets `bodyH − SECTION_HEAD × sections` (`SECTION_HEAD = 30`, also the
+  header's `h`). Each section is its header plus a clipped `git-fold-<id>` box animating between
+  0 and that height; the section that just closed (`lastOpen`) keeps its rows while it shrinks.
+  Headers are always `justify_end`, so they stay put at the bottom during animations.
 - `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;

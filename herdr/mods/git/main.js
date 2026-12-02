@@ -29,6 +29,7 @@ const PROMPTS = { branch: "branch-name", stash: "message (optional)" };
 // reread (R and the palette's refresh list them at once).
 const PULL_REQUEST_EVERY = { local: 10000, remote: 5000 };
 const ROW = 26;
+const SECTION_HEAD = 30; // local: a section header's height, for the fold animation.
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const icon = (name, size, color) => svg(`mods/git/icons/${name}.svg`).size(size).flex_none().text_color(color);
 const mono = () => settings().font_family ?? "JetBrains Mono";
@@ -1036,13 +1037,26 @@ export default class GitPanel extends View {
 
   body(t, focused) {
     if (this.help) return this.helpView(t);
-    // local: with the open section folded, the headers sit at the bottom.
-    return v_flex().flex_1().min_h(0).when(Boolean(this.folded), (el) => el.justify_end()).children(SECTIONS.map((s, i) => {
-      const active = s.id === this.section && !this.folded; // local: a folded section shows only its header.
-      const head = this.sectionHeader(t, s, active, i);
-      if (!active) return head;
-      return v_flex().flex_1().min_h(0).child(head).child(this.list(t, s.id, focused));
-    }));
+    // local: sections open and close with a 200ms height animation. A transition runs only between
+    // fixed heights, so the body measures itself and the open section gets all of it but the
+    // headers. The headers sit at the bottom (justify_end), which also keeps them there while
+    // everything is folded. The section that just closed keeps its list until the next change, so
+    // it shrinks with its rows instead of empty.
+    const open = this.folded ? null : this.section;
+    if (open !== this.shownOpen) { this.lastOpen = this.shownOpen; this.shownOpen = open; }
+    const listH = this.bodyH === undefined ? null : Math.max(0, this.bodyH - SECTION_HEAD * SECTIONS.length);
+    return v_flex().id("git-sections").flex_1().min_h(0).justify_end()
+      .on_size_change((size, cx) => { const h = Math.floor(size.height); if (h !== this.bodyH) { this.bodyH = h; cx.notify(); } })
+      .children(SECTIONS.map((s, i) => {
+        const active = s.id === open;
+        const head = this.sectionHeader(t, s, active, i);
+        if (listH === null) return active ? v_flex().flex_1().min_h(0).child(head).child(this.list(t, s.id, focused)) : head;
+        const drawn = active || s.id === this.lastOpen;
+        return v_flex().flex_none().child(head)
+          .child(div().id(`git-fold-${s.id}`).flex_none().overflow_hidden().h(active ? listH : 0)
+            .transition("height", { duration: 200, easing: "ease-out" })
+            .when(drawn, (el) => el.child(v_flex().h(listH).flex_none().child(this.list(t, s.id, focused)))));
+      }));
   }
 
   summary(id) {
@@ -1059,7 +1073,7 @@ export default class GitPanel extends View {
     const count = this.items(s.id).filter((it) => !it.uncommitted).length;
     const title = s.id === "commits" && this.logRef ? `Commits · ${this.logRef}` : s.id === "pullRequests" ? `${this.data.forge?.term ?? "Pull Request"}s`
       : s.id === "graph" && this.repo ? `Graph · ${this.graphScopeLabel()}` : s.title;
-    return h_flex().id(`git-sec-${s.id}`).h(30).flex_none().px(10).gap(6).items_center().cursor_pointer()
+    return h_flex().id(`git-sec-${s.id}`).h(SECTION_HEAD).flex_none().px(10).gap(6).items_center().cursor_pointer()
       .when(i > 0 || Boolean(this.folded), (el) => el.border_t(1).border_color(t.border)) // local: the first one too while folded.
       .hover((st) => st.bg(t.hover))
       .on_click((_e, cx) => { if (active) { this.folded = true; cx.notify(); } else this.goSection(s.id, cx); }) // local: clicking the open header folds it.
