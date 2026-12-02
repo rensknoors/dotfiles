@@ -95,6 +95,10 @@ them. Expect exactly these, all in `git/main.js`:
 - `sectionHeader`: draws `s.icon` in `t[s.color]` for every section (upstream: only Pull Requests).
 - the Branches `enter` action is "Graph" (shows the branch in the Graph) instead of "Log", which
   opened the Commits section. The commits data and the `logRef` code are left in place, unused.
+- folding: clicking the open section's header, or pressing its number, closes it (`this.folded`),
+  so all sections can be closed. `goSection` opens it again, the move keys unfold first, and while
+  folded the action bar shows only Keys and section actions don't run. Spread over `goSection`,
+  `key`, `body`, `sectionHeader`'s `on_click` and `strip`.
 - `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;

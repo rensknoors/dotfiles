@@ -412,9 +412,11 @@ export default class GitPanel extends View {
     this.cursor[section] = found >= 0 ? found : Math.max(0, Math.min(list.length - 1, this.cursor[section]));
   }
 
+  // local: `folded` closes the open section (its header clicked, or its number pressed, again);
+  // going to any section opens it again.
   goSection(id, cx) {
-    if (this.section === id) return;
-    this.section = id; this.help = false;
+    if (this.section === id && !this.folded) return;
+    this.section = id; this.help = false; this.folded = false;
     try { localStorage.setItem("section", id); } catch {}
     this.scroll[id].scroll_to_item(this.cursor[id]);
     cx.notify();
@@ -886,7 +888,8 @@ export default class GitPanel extends View {
       return true;
     }
     const section = SECTIONS.find((s) => s.key === k);
-    if (section) { this.goSection(section.id, cx); return true; }
+    // local: the open section's own number folds it.
+    if (section) { if (section.id === this.section && !this.folded) this.folded = true; else this.goSection(section.id, cx); return true; }
     if (k === "q") { this.closePanel(); return true; }
     switch (k) {
       case "escape":
@@ -898,6 +901,11 @@ export default class GitPanel extends View {
       case "?": this.help = !this.help; return true;
       case "tab": case "l": case "right": case "]": this.cycle(1, cx); return true;
       case "shift-tab": case "h": case "left": case "[": this.cycle(-1, cx); return true;
+      // local: moving in a folded section unfolds it first.
+      case "j": case "down": case "k": case "up": case "pagedown": case "ctrl-d": case "pageup": case "ctrl-u": case "home": case "<": case "end": case ">": case "G":
+        if (this.folded) { this.folded = false; return true; }
+    }
+    switch (k) {
       case "j": case "down": this.move(1, cx); return true;
       case "k": case "up": this.move(-1, cx); return true;
       case "pagedown": case "ctrl-d": this.move(10, cx); return true;
@@ -912,6 +920,8 @@ export default class GitPanel extends View {
       case "c": this.goSection("files", cx); this.commitInput.focus(); return true;
       case "m": this.inProgress(); return true;
     }
+    // local: a folded section's actions are off (its selection isn't on screen).
+    if (this.folded) return false;
     const a = this.actions(this.section).find((a) => a.key === k);
     if (a?.on) { a.run(cx); return true; }
     return false;
@@ -1027,7 +1037,7 @@ export default class GitPanel extends View {
   body(t, focused) {
     if (this.help) return this.helpView(t);
     return v_flex().flex_1().min_h(0).children(SECTIONS.map((s, i) => {
-      const active = s.id === this.section;
+      const active = s.id === this.section && !this.folded; // local: a folded section shows only its header.
       const head = this.sectionHeader(t, s, active, i);
       if (!active) return head;
       return v_flex().flex_1().min_h(0).child(head).child(this.list(t, s.id, focused));
@@ -1051,7 +1061,7 @@ export default class GitPanel extends View {
     return h_flex().id(`git-sec-${s.id}`).h(30).flex_none().px(10).gap(6).items_center().cursor_pointer()
       .when(i > 0, (el) => el.border_t(1).border_color(t.border))
       .hover((st) => st.bg(t.hover))
-      .on_click((_e, cx) => { if (active && s.id === "commits" && this.logRef) this.setLogRef(null, cx); else this.goSection(s.id, cx); })
+      .on_click((_e, cx) => { if (active) { this.folded = true; cx.notify(); } else this.goSection(s.id, cx); }) // local: clicking the open header folds it.
       .child(icon(active ? "chevron-down" : "chevron-right", 12, active ? t.foreground : t.dim))
       // local: every section has its icon, in its own color.
       .child(icon(s.icon, 13, t[s.color]))
@@ -1210,7 +1220,7 @@ export default class GitPanel extends View {
         .child(div().flex_1().min_w(0).text_color(error ? t.ansi1 : t.ansi2).child(this.notice.text))
         .child(div().flex_none().text_size(11).text_color(t.dim).child("esc")));
     }
-    const actions = this.actions(this.section).filter((a) => a.bar !== false);
+    const actions = this.folded ? [] : this.actions(this.section).filter((a) => a.bar !== false); // local: none while folded.
     return wrap(h_flex().flex_1().gap(4).flex_wrap()
       .children(actions.map((a) => this.chip(t, `git-act-${a.key}`, a.hint ?? a.key, a.label, a.on, (cx) => a.run(cx), a.danger)))
       .child(this.chip(t, "git-help", "?", "Keys", true, () => { this.help = !this.help; })));
@@ -1242,7 +1252,7 @@ export default class GitPanel extends View {
   helpView(t) {
     // local: the Anywhere group has no "L" (open lazygit) entry; no Commits group; section keys 1–5.
     const groups = [
-      ["Anywhere", [["q / esc", "Close the panel (a prompt: esc cancels; q once its box has lost the keyboard)"], ["1–5", "Files, Branches, Stash, Pull Requests, Graph"], ["tab / h l", "Next or previous section"], ["j k ↑ ↓", "Move"], ["< >  G", "Top, bottom"], ["⏎", "Open diff or selected pull request"], ["c", "Write a commit message"], ["f p P", "Fetch, pull, push"], ["R", "Refresh"], ["m", "Continue or abort a merge, rebase, cherry-pick or revert"], ["esc", "Back or dismiss first, if anything is open"]]],
+      ["Anywhere", [["q / esc", "Close the panel (a prompt: esc cancels; q once its box has lost the keyboard)"], ["1–5", "Files, Branches, Stash, Pull Requests, Graph (the open one's number, or a click on its header, folds it)"], ["tab / h l", "Next or previous section"], ["j k ↑ ↓", "Move"], ["< >  G", "Top, bottom"], ["⏎", "Open diff or selected pull request"], ["c", "Write a commit message"], ["f p P", "Fetch, pull, push"], ["R", "Refresh"], ["m", "Continue or abort a merge, rebase, cherry-pick or revert"], ["esc", "Back or dismiss first, if anything is open"]]],
       ["Files", [["␣", "Stage or unstage file"], ["a", "Stage or unstage all"], ["d", "Discard file's changes"], ["s", "Stash all changes"], ["A", "Amend last commit"], ["click XY", "Stage or unstage"]]],
       ["Branches", [["␣ / double-click", "Check out"], ["⏎", "Show it in the Graph"], ["W / click", "Compare with its base in the side pane"], ["n", "New branch from selected"], ["M", "Merge into current"], ["r", "Rebase current onto it"], ["d D", "Delete, force delete"]]],
       ["Stash", [["⏎ / click", "Show its diff"], ["␣", "Apply"], ["g", "Pop"], ["d", "Drop"]]],
