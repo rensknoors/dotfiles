@@ -29,6 +29,7 @@ const PROMPTS = { branch: "branch-name", stash: "message (optional)" };
 // reread (R and the palette's refresh list them at once).
 const PULL_REQUEST_EVERY = { local: 10000, remote: 5000 };
 const ROW = 26;
+const TURN_MS = 200; // local: how long a section's chevron takes to turn.
 const SECTION_HEAD = 30; // local: a section header's height, for the fold animation.
 const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 const icon = (name, size, color) => svg(`mods/git/icons/${name}.svg`).size(size).flex_none().text_color(color);
@@ -1047,7 +1048,10 @@ export default class GitPanel extends View {
     // header): the sections always add up to the body and the headers below never move.
     // Unfolding with nothing closing doesn't grow, or it would fill at once instead of animating.
     const open = this.folded ? null : this.section;
-    if (open !== this.shownOpen) { this.lastOpen = this.shownOpen; this.shownOpen = open; }
+    if (open !== this.shownOpen) {
+      if (this.shownOpen !== undefined) this.turnChevrons(open, this.shownOpen);
+      this.lastOpen = this.shownOpen; this.shownOpen = open;
+    }
     const listH = this.bodyH === undefined ? null : Math.max(0, this.bodyH - SECTION_HEAD * SECTIONS.length);
     return v_flex().id("git-sections").flex_1().min_h(0)
       .on_size_change((size, cx) => { const h = Math.floor(size.height); if (h !== this.bodyH) { this.bodyH = h; cx.notify(); } })
@@ -1065,6 +1069,29 @@ export default class GitPanel extends View {
             .transition("height", { duration: 200, easing: "ease-out" })
             .when(drawn, (el) => el.child(v_flex().h(listH).flex_none().child(this.list(t, s.id, focused)))));
       }));
+  }
+
+  // local: chevron turn. Herdr animates opacity, size and position but not rotation, so the
+  // chevron steps through icons/chevron-turn-<0…90>.svg (15° apart). A timer redraws every 16ms
+  // for the 200ms the turn lasts and then stops; it's the only redraw loop, and only while turning.
+  turnChevrons(open, closed) {
+    this.turn = { start: Date.now(), open, closed };
+    if (checking() || this.turnTask) return;
+    const step = (cx) => {
+      cx.notify();
+      this.turnTask = Date.now() - this.turn.start < TURN_MS ? cx.timer.after(16, step) : null;
+    };
+    this.turnTask = this.acx.timer.after(16, step);
+  }
+
+  chevronAngle(id, active) {
+    const turn = this.turn, p = turn ? Math.min(1, (Date.now() - turn.start) / TURN_MS) : 1;
+    if (p < 1 && (id === turn.open || id === turn.closed)) {
+      const e = 1 - (1 - p) ** 3; // ease-out, like the height transition
+      const a = id === turn.open ? 90 * e : 90 * (1 - e);
+      return Math.round(a / 15) * 15;
+    }
+    return active ? 90 : 0;
   }
 
   summary(id) {
@@ -1085,13 +1112,8 @@ export default class GitPanel extends View {
       .when(i > 0, (el) => el.border_t(1).border_color(t.border))
       .hover((st) => st.bg(t.hover))
       .on_click((_e, cx) => { if (active) { this.folded = true; cx.notify(); } else this.goSection(s.id, cx); }) // local: clicking the open header folds it.
-      // local: the chevron cross-fades between right and down in step with the 200ms fold animation
-      // (Herdr animates opacity, not rotation).
-      .child(div().relative().size(12).flex_none()
-        .child(div().id(`git-chev-r-${s.id}`).absolute().inset_0().opacity(active ? 0 : 1).transition("opacity", { duration: 200, easing: "ease-out" })
-          .child(icon("chevron-right", 12, t.dim)))
-        .child(div().id(`git-chev-d-${s.id}`).absolute().inset_0().opacity(active ? 1 : 0).transition("opacity", { duration: 200, easing: "ease-out" })
-          .child(icon("chevron-down", 12, t.foreground))))
+      // local: the chevron turns between right (0°) and down (90°) in 200ms, in step with the fold.
+      .child(icon(`chevron-turn-${this.chevronAngle(s.id, active)}`, 12, active ? t.foreground : t.dim))
       // local: every section has its icon, in its own color.
       .child(icon(s.icon, 13, t[s.color]))
       .child(div().flex_none().text_color(active ? t.foreground : t.muted).when(active, (el) => el.font_semibold()).child(title))

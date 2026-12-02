@@ -110,9 +110,12 @@ them. Expect exactly these, all in `git/main.js`:
   a frame apart, a switch mid-animation, the action bar changing height so `bodyH` arrives a frame
   late), and without this the headers below would jump. No grow when unfolding with nothing
   closing (`lastOpen` null), or it would fill at once instead of animating.
-- `sectionHeader`'s chevron: both `chevron-right` (`dim`) and `chevron-down` (`foreground`) are
-  stacked in a 12px box and cross-fade with a 200ms `ease-out` opacity transition, in step with
-  the fold. Herdr animates opacity, size and position, not rotation.
+- `sectionHeader`'s chevron turns from right to down (and back) in 200ms, in step with the fold.
+  Herdr animates opacity, size and position, not rotation, so it steps through my icons
+  `icons/chevron-turn-<0|15|…|90>.svg` (the Lucide chevron-right path rotated). `body` calls
+  `turnChevrons(open, closed)` when the open section changes; `chevronAngle` picks the frame with
+  a cubic ease-out (`TURN_MS = 200`). A 16ms timer redraws only while a turn runs, then stops
+  (skipped under `checking()`). The color still snaps: `foreground` open, `dim` closed.
 - `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;
