@@ -1036,7 +1036,8 @@ export default class GitPanel extends View {
 
   body(t, focused) {
     if (this.help) return this.helpView(t);
-    return v_flex().flex_1().min_h(0).children(SECTIONS.map((s, i) => {
+    // local: with the open section folded, the headers sit at the bottom.
+    return v_flex().flex_1().min_h(0).when(Boolean(this.folded), (el) => el.justify_end()).children(SECTIONS.map((s, i) => {
       const active = s.id === this.section && !this.folded; // local: a folded section shows only its header.
       const head = this.sectionHeader(t, s, active, i);
       if (!active) return head;
@@ -1059,7 +1060,7 @@ export default class GitPanel extends View {
     const title = s.id === "commits" && this.logRef ? `Commits · ${this.logRef}` : s.id === "pullRequests" ? `${this.data.forge?.term ?? "Pull Request"}s`
       : s.id === "graph" && this.repo ? `Graph · ${this.graphScopeLabel()}` : s.title;
     return h_flex().id(`git-sec-${s.id}`).h(30).flex_none().px(10).gap(6).items_center().cursor_pointer()
-      .when(i > 0, (el) => el.border_t(1).border_color(t.border))
+      .when(i > 0 || Boolean(this.folded), (el) => el.border_t(1).border_color(t.border)) // local: the first one too while folded.
       .hover((st) => st.bg(t.hover))
       .on_click((_e, cx) => { if (active) { this.folded = true; cx.notify(); } else this.goSection(s.id, cx); }) // local: clicking the open header folds it.
       .child(icon(active ? "chevron-down" : "chevron-right", 12, active ? t.foreground : t.dim))

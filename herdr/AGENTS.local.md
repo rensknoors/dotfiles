@@ -97,8 +97,9 @@ them. Expect exactly these, all in `git/main.js`:
   opened the Commits section. The commits data and the `logRef` code are left in place, unused.
 - folding: clicking the open section's header, or pressing its number, closes it (`this.folded`),
   so all sections can be closed. `goSection` opens it again, the move keys unfold first, and while
-  folded the action bar shows only Keys and section actions don't run. Spread over `goSection`,
-  `key`, `body`, `sectionHeader`'s `on_click` and `strip`.
+  folded the action bar shows only Keys and section actions don't run. While folded the headers
+  sit at the bottom (`justify_end` in `body`), and the first one gets a top border too. Spread over
+  `goSection`, `key`, `body`, `sectionHeader` (`on_click`, the border) and `strip`.
 - `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;
