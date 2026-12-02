@@ -75,9 +75,29 @@ dotfiles git history).
 | `git-open` | `cmd-shift-g` popup that opens and focuses the panel |
 | `changes-mode` | palette dialog "Changes: Default or Improved…" (switches the block between `git` and shipped `changes`) |
 
-Installed from commit `33c233c0cd736870bf039bc11b57654f63f54a34`, unchanged (no local changes).
+Installed from commit `33c233c0cd736870bf039bc11b57654f63f54a34`. This commit is the merge base
+for the next update.
 `keys.json` has `cmd-shift-g` → `mod.open {name: "git-open"}` in `global`.
 
-Runs `git`, `gh pr list` (network), `sh` (hash copy via `pbcopy`) and `lazygit` on `L` (not
-installed on this machine). To update: clone the new commit into an empty scratch folder and copy
-the four mod folders over the live ones; nothing local to keep.
+Runs `git`, `gh pr list` (network) and `sh` (hash copy via `pbcopy`).
+
+### Local changes
+
+Lazygit is removed on purpose; I don't want it. Each change carries a `// local:` comment, so
+`grep -rn "// local:" mods/git` lists them. Expect exactly these, all in `git/main.js`:
+
+- the `lazygit()` method is gone;
+- the `"L"` case in the panel's key handler is gone;
+- the Lazygit button in the header's `buttons()` is gone (and `icons/terminal.svg`, which only it used);
+- the `["L", "Open lazygit in a pane"]` entry in `helpView`'s Anywhere group is gone.
+
+The palette `words` in `git/mod.json` and the "lazygit-style" comments still say lazygit; that's
+only search words and descriptions.
+
+### Updating
+
+Don't copy the mod folders over the live ones: that brings lazygit back. Clone the new commit into
+an empty scratch folder, apply `git diff <recorded commit> <new commit> -- herdr/git-in-changes/mods/<mod>`
+to each of the four live mods, and re-remove any new lazygit code. Done when every `// local:`
+change above is still there, `herdr-app check` passes for all four mods and `herdr-app status`
+shows no errors. Record the new commit above, then run `~/repos/dotfiles/herdr/sync.sh sync`.

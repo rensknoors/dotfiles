@@ -704,10 +704,7 @@ export default class GitPanel extends View {
     return remote && ref ? { remote, ref } : { remote: fallback, ref: `refs/heads/${branch}` };
   }
 
-  lazygit() {
-    if (!this.repo) return;
-    run("terminal.open", { argv: ["lazygit"], folder: this.repo.root, place: "right" });
-  }
+  // local: no lazygit() here; the L key and the Lazygit button are removed.
 
   checkout(b, cx) {
     if (!b || b.current) return;
@@ -909,7 +906,7 @@ export default class GitPanel extends View {
       case "p": this.pull(cx); return true;
       case "P": this.push(cx); return true;
       case "R": this.refresh(cx, true); return true;
-      case "L": this.lazygit(); return true;
+      // local: no "L" (open lazygit).
       case "c": this.goSection("files", cx); this.commitInput.focus(); return true;
       case "m": this.inProgress(); return true;
     }
@@ -1000,7 +997,7 @@ export default class GitPanel extends View {
       button("fetch", "fetch", "Fetch", null, "f", (cx) => this.fetch(cx)),
       button("pull", "pull", "Pull", head.behind ? String(head.behind) : null, "p", (cx) => this.pull(cx)),
       button("push", "push", "Push", head.ahead ? String(head.ahead) : null, "P", (cx) => this.push(cx)),
-      button("lazygit", "terminal", "Lazygit", null, "L", () => this.lazygit()),
+      // local: no Lazygit button.
     ];
     const top = h_flex().h(42).flex_none().pl(12).pr(6).gap(6).items_center().when(!ownRow || !repo, (el) => el.border_b(1).border_color(t.border))
       .child(icon("branch", 14, t.accent))
@@ -1240,8 +1237,9 @@ export default class GitPanel extends View {
   }
 
   helpView(t) {
+    // local: the Anywhere group has no "L" (open lazygit) entry.
     const groups = [
-      ["Anywhere", [["q / esc", "Close the panel (a prompt: esc cancels; q once its box has lost the keyboard)"], ["2–7", "Files, Branches, Commits, Stash, Pull Requests, Graph"], ["tab / h l", "Next or previous section"], ["j k ↑ ↓", "Move"], ["< >  G", "Top, bottom"], ["⏎", "Open diff or selected pull request"], ["c", "Write a commit message"], ["f p P", "Fetch, pull, push"], ["R", "Refresh"], ["L", "Open lazygit in a pane"], ["m", "Continue or abort a merge, rebase, cherry-pick or revert"], ["esc", "Back or dismiss first, if anything is open"]]],
+      ["Anywhere", [["q / esc", "Close the panel (a prompt: esc cancels; q once its box has lost the keyboard)"], ["2–7", "Files, Branches, Commits, Stash, Pull Requests, Graph"], ["tab / h l", "Next or previous section"], ["j k ↑ ↓", "Move"], ["< >  G", "Top, bottom"], ["⏎", "Open diff or selected pull request"], ["c", "Write a commit message"], ["f p P", "Fetch, pull, push"], ["R", "Refresh"], ["m", "Continue or abort a merge, rebase, cherry-pick or revert"], ["esc", "Back or dismiss first, if anything is open"]]],
       ["Files", [["␣", "Stage or unstage file"], ["a", "Stage or unstage all"], ["d", "Discard file's changes"], ["s", "Stash all changes"], ["A", "Amend last commit"], ["click XY", "Stage or unstage"]]],
       ["Branches", [["␣ / double-click", "Check out"], ["⏎", "Show its commits"], ["W / click", "Compare with its base in the side pane"], ["n", "New branch from selected"], ["M", "Merge into current"], ["r", "Rebase current onto it"], ["d D", "Delete, force delete"]]],
       ["Commits", [["⏎ / click", "Show its diff"], ["y", "Copy hash"], ["␣", "Check out (detached)"], ["t", "Revert"]]],
