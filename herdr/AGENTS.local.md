@@ -67,7 +67,7 @@ whole (`rsync --delete`), and so would erase the local changes. Update as a thre
 
 ## Worktrees
 
-New worktrees go inside their repo, at `<main checkout>/.claude/worktrees/<branch slug>`, not in
+New worktrees go inside their repo, at `<main checkout>/.claude/worktrees/<folder>`, not in
 `~/.herdr/worktrees/<repo>/`. That's where `~/.claude/hooks/branch-handover.sh` looks: it detaches
 a worktree's branch while its Claude session is idle so the main folder can check it out, and
 skips worktrees anywhere else. The `worktrees.directory` setting can't express this (it's one
@@ -75,7 +75,7 @@ folder for all repos), so it's a code change in clones of two shipped mods:
 
 | Mod | Clone of | Change |
 |---|---|---|
-| `my-worktree` | `worktree` | `create()` puts the checkout in `checkoutsRoot(repo)`, and adds `/.claude/worktrees/` to the repo's `.git/info/exclude` when no ignore rule covers it; `worktrees.directory` is no longer read |
+| `my-worktree` | `worktree` | `create()` puts the checkout in `checkoutsRoot(repo)`, in a folder named after the branch's Jira key (`feature/MERLIN-515-subject` → `MERLIN-515`; `ticket()`, capitals at the start of a segment), or after the whole branch when it has none or that folder is taken (`folderFor()`); it adds `/.claude/worktrees/` to the repo's `.git/info/exclude` when no ignore rule covers it; `worktrees.directory` is no longer read |
 | `my-new-menu` | `new-menu` | its New worktree and Open worktree rows open `my-worktree` |
 
 `roundup-menu` and `roundup-tabs` point at the clones (their `// local:` changes above). When Herdr

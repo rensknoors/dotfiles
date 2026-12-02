@@ -1,7 +1,7 @@
 // Worktree dialog: { space, action: "new" | "open" | "remove" } or
 // { folder, machine } for a repo without a space; optional { branch, tab, argv }.
 // Clone of the shipped `worktree`: a new checkout goes inside its repo, at
-// <main checkout>/.claude/worktrees/<branch>, where the branch-handover hook
+// <main checkout>/.claude/worktrees/<ticket or branch>, where the branch-handover hook
 // (~/.claude/hooks/branch-handover.sh) looks for worktrees.
 
 import { View, div } from "gpui-kit";
@@ -43,6 +43,21 @@ const slug = (branch) => {
   for (const char of normalized) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
   return `branch-${(hash >>> 0).toString(16).padStart(8, "0")}`;
 };
+// The Jira key a branch is for: MERLIN-515 in feature/MERLIN-515-subject. Capitals
+// only, at the start of a segment, so names like vite-plus-2 don't count.
+const ticket = (branch) => branch.match(/(?:^|\/)([A-Z][A-Z0-9]+-\d+)(?=$|[-_/])/)?.[1] ?? null;
+
+// A ticket's branch is checked out in a folder named after the ticket; a second
+// branch for the same ticket, or one without a ticket, in a folder named after the branch.
+async function folderFor(root, branch, on) {
+  const key = ticket(branch);
+  if (key) {
+    const taken = await exec("sh", ["-c", 'test -e "$1"', "sh", `${root}/${key}`], { on });
+    if (taken.code !== 0) return `${root}/${key}`;
+  }
+  return `${root}/${slug(branch)}`;
+}
+
 const ago = (s) => {
   const d = Date.now() / 1000 - s;
   return d < 3600 ? `${Math.max(1, Math.round(d / 60))}m` : d < 86400 ? `${Math.round(d / 3600)}h` : d < 86400 * 60 ? `${Math.round(d / 86400)}d` : `${Math.round(d / 86400 / 30)}mo`;
@@ -210,7 +225,7 @@ export default class Worktree extends View {
   async create() {
     const branch = this.text.trim();
     if (!branch) return "Type a branch name.";
-    const path = `${checkoutsRoot(this.repo)}/${slug(branch)}`;
+    const path = await folderFor(checkoutsRoot(this.repo), branch, this.on);
     await ignoreCheckouts(this.repo, this.on);
     const exists = (await git(this.repo.main, ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`], this.on)).ok;
     const add = exists ? ["worktree", "add", path, branch] : ["worktree", "add", "-b", branch, path, "HEAD"];
@@ -366,7 +381,7 @@ export default class Worktree extends View {
             ? !r.linked
               ? "This is the repository's main checkout, not a worktree."
               : `Closes the space and deletes ${tilde(r.top, this.userHome)}. The branch stays.`
-            : `A new space on a checkout in ${tilde(checkoutsRoot(r), this.userHome)}/. A branch that exists is checked out; a new one starts from here.`;
+            : `A new space on a checkout in ${tilde(checkoutsRoot(r), this.userHome)}/, named after the branch's Jira ticket. A branch that exists is checked out; a new one starts from here.`;
     const blocked = !r || (remove && !r.linked);
     return v_flex()
       .id("worktree")
