@@ -83,13 +83,30 @@ Runs `git`, `gh pr list` (network) and `sh` (hash copy via `pbcopy`).
 
 ### Local changes
 
-Lazygit is removed on purpose; I don't want it. Each change carries a `// local:` comment, so
-`grep -rn "// local:" mods/git` lists them. Expect exactly these, all in `git/main.js`:
+Lazygit is removed on purpose; I don't want it.
+Each change in code carries a `// local:` comment, so `grep -rn "// local:" mods/git` lists
+them. Expect exactly these, all in `git/main.js`:
+
+- `SECTIONS`: no Commits section (I never use it; the Graph covers it), keys `1`–`5` instead of
+  `2`–`7`, and each section has an `icon` and a theme `color`: Files `file-diff` `ansi2`, Branches
+  `branch` `ansi4`, Stash `archive` `ansi5`, Pull Requests `pull-request` `ansi3`, Graph
+  `git-graph` `ansi6`. The icons `file-diff.svg`, `archive.svg` and `git-graph.svg` are mine,
+  drawn from Lucide like the rest.
+- `sectionHeader`: draws `s.icon` in `t[s.color]` for every section (upstream: only Pull Requests).
+- the Branches `enter` action is "Graph" (shows the branch in the Graph) instead of "Log", which
+  opened the Commits section. The commits data and the `logRef` code are left in place, unused.
+- `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
 
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;
 - the Lazygit button in the header's `buttons()` is gone (and `icons/terminal.svg`, which only it used);
 - the `["L", "Open lazygit in a pane"]` entry in `helpView`'s Anywhere group is gone.
+
+One change without comments, because it touches too many lines: every `text_size` below 12 is
+1px bigger in `git/main.js`, `git-diff/main.js` and `changes-mode/main.js` (10 → 11, 10.5 → 11.5,
+11 → 12). After merging an update, redo it on the new upstream lines:
+`sed -i '' -E 's/text_size\(11\)/text_size(12)/g; s/text_size\(10\.5\)/text_size(11.5)/g; s/text_size\(10\)/text_size(11)/g'`
+on those files, applied once to upstream text only (not to lines already bumped).
 
 The palette `words` in `git/mod.json` and the "lazygit-style" comments still say lazygit; that's
 only search words and descriptions.
@@ -98,6 +115,6 @@ only search words and descriptions.
 
 Don't copy the mod folders over the live ones: that brings lazygit back. Clone the new commit into
 an empty scratch folder, apply `git diff <recorded commit> <new commit> -- herdr/git-in-changes/mods/<mod>`
-to each of the four live mods, and re-remove any new lazygit code. Done when every `// local:`
+to each of the four live mods, and re-remove any new lazygit code and redo the font bump. Done when every `// local:`
 change above is still there, `herdr-app check` passes for all four mods and `herdr-app status`
 shows no errors. Record the new commit above, then run `~/repos/dotfiles/herdr/sync.sh sync`.

@@ -121,8 +121,8 @@ export default class ChangesMode extends View {
         .child(v_flex().flex_1().min_w(0).gap(2)
           .child(h_flex().gap(8).items_center()
             .child(div().text_size(13).font_semibold().text_color(t.foreground).child(choice.title))
-            .child(div().text_size(11).text_color(t.dim).child(`${i + 1}`))
-            .when(on, (d) => d.child(div().text_size(11).text_color(t.accent).child("Current"))))
+            .child(div().text_size(12).text_color(t.dim).child(`${i + 1}`))
+            .when(on, (d) => d.child(div().text_size(12).text_color(t.accent).child("Current"))))
           .child(div().text_size(12).text_color(t.muted).child(choice.about)));
     };
 
@@ -154,12 +154,12 @@ export default class ChangesMode extends View {
       .text_size(13)
       .child(h_flex().items_center()
         .child(div().flex_1().text_size(15).font_semibold().text_color(t.foreground).child("Changes panel"))
-        .child(div().text_size(11).text_color(t.dim).child("Esc")))
+        .child(div().text_size(12).text_color(t.dim).child("Esc")))
       .when(!missing, (d) => d.child(v_flex().gap(8).children(CHOICES.map(row))))
       .when(!!note, (d) => d.child(div().text_color(t.muted).child(note)))
       .when(!!this.error, (d) => d.child(div().text_color(t.blocked).child(this.error)))
       .child(h_flex().items_center().gap(8).text_size(12)
-        .child(div().flex_1().text_size(11).text_color(t.dim).child(missing ? "" : "↑↓ choose · Enter switch"))
+        .child(div().flex_1().text_size(12).text_color(t.dim).child(missing ? "" : "↑↓ choose · Enter switch"))
         .child(button("cancel", missing ? "Close" : "Cancel", false, () => this.dismiss()))
         .when(!missing, (d) => d.child(button("apply", shipped ? "Make my copy" : "Switch", true,
           (_e, cx) => this.pick(CHOICES[this.cursor], cx)))));
