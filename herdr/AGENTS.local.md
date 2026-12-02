@@ -7,7 +7,7 @@ layout `my-main`, not as Roundup's whole layout:
 
 | Mod | Role in `my-main` | Local changes |
 |---|---|---|
-| `roundup-spaces` | `spaces` block (replaced `my-spaces`) | none |
+| `roundup-spaces` | `spaces` block (replaced `my-spaces`) | yes, see below |
 | `roundup-tabs` | `tabs` block, `props: {pr: 3}` (replaced `my-tabs`) | yes, see below |
 | `roundup-pane` | pane header and root `terminal_menu` (replaced shipped `pane`) | none |
 | `roundup-files` | `files` block in `panel-body` (replaced shipped `files`) | none |
@@ -46,6 +46,11 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   (see Worktrees below).
 - `roundup-tabs/main.js`, the `+` button opens `my-new-menu` instead of shipped `new-menu` (see
   Worktrees below).
+- `roundup-spaces/main.js`, `ordered()` (two markers): a named space in a repo's main checkout goes
+  on that repo's card like a worktree, under the card's first space there (`heads`). Upstream gives
+  such a space a row of its own. It's for a TraXwise orchestrator per ticket: `scripts/start-task.sh`
+  in `~/repos/traxwise` opens a space named after the key (`MERLIN-260`) in the main folder, which
+  then sits under `Orchestrator`, as the ticket's worker spaces sit under `merlin-web` and `merlin-api`.
 
 Record any new local change here, and mark it with a `// local:` comment in the code.
 

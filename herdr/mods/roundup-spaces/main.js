@@ -453,8 +453,14 @@ export default class Spaces extends View {
     const mains = new Set(list.filter((r) => r.g && !r.g.linked).map((r) => r.g.repo));
     const trees = {}; // repo -> how many worktree spaces it has
     for (const r of list) if (r.g?.linked) trees[r.g.repo] = (trees[r.g.repo] ?? 0) + 1;
+    // local: the first space in a repo's main checkout heads its card; see `nested`.
+    const heads = new Map(); // repo -> the id of the first space in its main checkout
+    for (const r of list) if (r.g && !r.g.linked && !heads.has(r.g.repo)) heads.set(r.g.repo, r.w.id);
     // A lone worktree without its main checkout stays a space of its own.
-    const nested = (r) => r.g?.linked && (mains.has(r.g.repo) || trees[r.g.repo] > 1);
+    // local: a named space in a main checkout that another space heads goes on that card too, like a
+    // worktree (a TraXwise orchestrator per ticket: `MERLIN-260` under `Orchestrator`, both in traxwise).
+    const nested = (r) => (r.g?.linked && (mains.has(r.g.repo) || trees[r.g.repo] > 1))
+      || (Boolean(r.g) && !r.g.linked && r.w.named && heads.get(r.g.repo) !== r.w.id);
     const out = [];
     const placed = new Set(); // repos whose worktrees are listed
     // `tree`: a worktree row, drawn on its repo's card.
