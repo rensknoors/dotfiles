@@ -42,6 +42,10 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   (Monospace) instead of the theme's ANSI colors, so previews look like my old Git diff pane.
 - `roundup-preview/viewers/json.js`, the tree's `render`: values and keys in the Monospace palette
   instead of ANSI colors.
+- `roundup-menu/main.js`, the `"worktree"` action opens `my-worktree` instead of shipped `worktree`
+  (see Worktrees below).
+- `roundup-tabs/main.js`, the `+` button opens `my-new-menu` instead of shipped `new-menu` (see
+  Worktrees below).
 
 Record any new local change here, and mark it with a `// local:` comment in the code.
 
@@ -60,6 +64,23 @@ whole (`rsync --delete`), and so would erase the local changes. Update as a thre
 5. Done when every `// local:` change listed above is still present and `herdr-app check` passes
    for each `roundup-*` mod. `herdr-app status` must also show no errors.
 6. Record the new commit above, then run `~/repos/dotfiles/herdr/sync.sh sync`.
+
+## Worktrees
+
+New worktrees go inside their repo, at `<main checkout>/.claude/worktrees/<branch slug>`, not in
+`~/.herdr/worktrees/<repo>/`. That's where `~/.claude/hooks/branch-handover.sh` looks: it detaches
+a worktree's branch while its Claude session is idle so the main folder can check it out, and
+skips worktrees anywhere else. The `worktrees.directory` setting can't express this (it's one
+folder for all repos), so it's a code change in clones of two shipped mods:
+
+| Mod | Clone of | Change |
+|---|---|---|
+| `my-worktree` | `worktree` | `create()` puts the checkout in `checkoutsRoot(repo)`, and adds `/.claude/worktrees/` to the repo's `.git/info/exclude` when no ignore rule covers it; `worktrees.directory` is no longer read |
+| `my-new-menu` | `new-menu` | its New worktree and Open worktree rows open `my-worktree` |
+
+`roundup-menu` and `roundup-tabs` point at the clones (their `// local:` changes above). When Herdr
+updates the shipped `worktree` or `new-menu`, diff the shipped mod against the version the clone
+was made from and carry the changes over by hand.
 
 ## Git In Changes
 
