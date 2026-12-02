@@ -1039,13 +1039,12 @@ export default class GitPanel extends View {
     if (this.help) return this.helpView(t);
     // local: sections open and close with a 200ms height animation. A transition runs only between
     // fixed heights, so the body measures itself and the open section gets all of it but the
-    // headers. The headers sit at the bottom (justify_end), which also keeps them there while
-    // everything is folded. The section that just closed keeps its list until the next change, so
-    // it shrinks with its rows instead of empty.
+    // headers. The section that just closed keeps its list until the next change, so it shrinks
+    // with its rows instead of empty.
     const open = this.folded ? null : this.section;
     if (open !== this.shownOpen) { this.lastOpen = this.shownOpen; this.shownOpen = open; }
     const listH = this.bodyH === undefined ? null : Math.max(0, this.bodyH - SECTION_HEAD * SECTIONS.length);
-    return v_flex().id("git-sections").flex_1().min_h(0).justify_end()
+    return v_flex().id("git-sections").flex_1().min_h(0)
       .on_size_change((size, cx) => { const h = Math.floor(size.height); if (h !== this.bodyH) { this.bodyH = h; cx.notify(); } })
       .children(SECTIONS.map((s, i) => {
         const active = s.id === open;
@@ -1074,7 +1073,7 @@ export default class GitPanel extends View {
     const title = s.id === "commits" && this.logRef ? `Commits · ${this.logRef}` : s.id === "pullRequests" ? `${this.data.forge?.term ?? "Pull Request"}s`
       : s.id === "graph" && this.repo ? `Graph · ${this.graphScopeLabel()}` : s.title;
     return h_flex().id(`git-sec-${s.id}`).h(SECTION_HEAD).flex_none().px(10).gap(6).items_center().cursor_pointer()
-      .when(i > 0 || Boolean(this.folded), (el) => el.border_t(1).border_color(t.border)) // local: the first one too while folded.
+      .when(i > 0, (el) => el.border_t(1).border_color(t.border))
       .hover((st) => st.bg(t.hover))
       .on_click((_e, cx) => { if (active) { this.folded = true; cx.notify(); } else this.goSection(s.id, cx); }) // local: clicking the open header folds it.
       .child(icon(active ? "chevron-down" : "chevron-right", 12, active ? t.foreground : t.dim))
