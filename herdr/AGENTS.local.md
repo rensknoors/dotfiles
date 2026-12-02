@@ -96,7 +96,6 @@ them. Expect exactly these, all in `git/main.js`:
 - the Branches `enter` action is "Graph" (shows the branch in the Graph) instead of "Log", which
   opened the Commits section. The commits data and the `logRef` code are left in place, unused.
 - `helpView`: no Commits group, keys `1–5`, `4` and `5`, Branches `⏎` "Show it in the Graph".
-
 - the `lazygit()` method is gone;
 - the `"L"` case in the panel's key handler is gone;
 - the Lazygit button in the header's `buttons()` is gone (and `icons/terminal.svg`, which only it used);
