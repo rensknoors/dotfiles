@@ -408,6 +408,7 @@
       "align": "end"
     }
   ],
+  "preview": "layouts/my-main.svg",
   "titlebar": "none",
   "traffic_lights": [
     12,

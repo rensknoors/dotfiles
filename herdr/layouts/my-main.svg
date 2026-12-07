@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 92">
+  <defs><clipPath id="w"><rect width="144" height="92" rx="8"/></clipPath></defs>
+  <rect width="144" height="92" rx="8" fill="black"/>
+  <rect width="144" height="92" rx="8" fill="white" opacity=".11"/>
+  <g clip-path="url(#w)">
+    <!-- sidebar (chrome, darker than the canvas) and its lines -->
+    <rect width="32" height="92" fill="black" opacity=".22"/>
+    <path fill="none" stroke="black" opacity=".4" d="M32.5 0v92M0 53.5h32M32 14.5h112M32 80.5h112"/>
+    <!-- selected space -->
+    <rect x="4" y="39" width="25" height="7" rx="1.5" fill="white" opacity=".1"/>
+  </g>
+  <!-- pane cards: the focused one, and a veiled one beside it -->
+  <rect x="36" y="18" width="62" height="59" rx="4" fill="white" opacity=".18"/>
+  <rect x="102" y="18" width="38" height="59" rx="4" fill="white" opacity=".12"/>
+  <!-- active pill tab -->
+  <rect x="36" y="3.5" width="24" height="8" rx="2" fill="white" opacity=".16"/>
+  <g fill="white" opacity=".5">
+    <!-- brand -->
+    <rect x="6" y="5.5" width="4" height="4" rx="1"/>
+    <path d="M12 6.5h10v2H12z"/>
+    <!-- spaces -->
+    <path d="M11 22h14v2H11zm0 7h11v2H11zm0 7h15v2H11zm0 7h12v2H11z"/>
+    <!-- agents -->
+    <path d="M10 63h15v2H10zm0 7h12v2H10zm0 7h14v2H10z"/>
+    <!-- tab label -->
+    <path d="M41 6.5h12v2H41z"/>
+    <!-- pane headers: icon and name -->
+    <path d="M40 21.5h3v3h-3zm5 .5h13v2H45zm61-.5h3v3h-3zm5 .5h10v2h-10z"/>
+    <!-- status row: usage meter -->
+    <path d="M128 85h4v2h-4z"/>
+  </g>
+  <g fill="white" opacity=".28">
+    <!-- section headings and footer -->
+    <path d="M6 16h10v1.5H6zm0 41h10v1.5H6zm0 29h12v2H6z"/>
+    <!-- space marks and agent dots -->
+    <path d="M6 22h3v2H6zm0 7h3v2H6zm0 7h3v2H6zm0 7h3v2H6z"/>
+    <circle cx="7" cy="64" r="1.2"/><circle cx="7" cy="71" r="1.2"/><circle cx="7" cy="78" r="1.2"/>
+    <!-- other tab, then +, Files, Git, skillshare, Context -->
+    <path d="M65 6.5h9v2h-9zm33 0h3v2h-3zm5 0h7v2h-7zm10 0h6v2h-6zm9 0h9v2h-9zm12 0h7v2h-7z"/>
+    <!-- pane headers: id chip and folder -->
+    <path d="M60 21.5h6v3h-6zm8 .5h14v2H68zm55-.5h5v3h-5z"/>
+    <!-- terminal text -->
+    <path d="M40 31h30v2H40zm0 6h40v2H40zm0 6h24v2H40zm0 6h34v2H40zm0 6h18v2H40zm66-24h22v2h-22zm0 6h16v2h-16zm0 6h26v2h-26z"/>
+    <!-- status row: place, branch, agents, meter track -->
+    <path d="M36 85h14v2H36zm17 0h9v2h-9zm12 0h10v2H65zm67 0h8v2h-8z"/>
+  </g>
+</svg>
