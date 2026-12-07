@@ -20,7 +20,8 @@
     "my-main": {
       "pane_gaps": "4",
       "sidebar_button": "rail",
-      "space_marks": "letter"
+      "space_marks": "letter",
+      "helpers": "show"
     }
   }
 }
