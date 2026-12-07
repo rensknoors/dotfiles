@@ -39,6 +39,9 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   rounded on top, in the pane's color (or the program's, when one full-screen program fills the
   tab), with foot curves into the pane below. The bar has no line under it, and its tabs sit at its
   foot. `inkOn`, `mix` and `foot-left.svg` / `foot-right.svg` are copied from `sheet-tabs`.
+  The active tab and its feet are outlined in the theme's `border` color (`foot-*-line.svg`, my own),
+  so the pane's border runs on around it. The pane's top line under the tab stays: a pane frame's
+  border is the same on all sides, and the tab bar can't draw over the pane.
   `my-main`'s `work-body` has no top padding (an 8px `work-bottom` row under it instead), so the
   tab meets the pane.
 - `roundup-pane/main.js`, the header: `programInk` copied from Herdr's `sheet-pane`. On a program's

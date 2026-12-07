@@ -110,12 +110,14 @@ export default class Tabs extends View {
     const sheetInk = sheetColor && inkOn(sheetColor);
     const closeInk = sheetColor && mix(sheetColor, sheetInk, 0.78);
     const foot = side => svg(`mods/roundup-tabs/foot-${side}.svg`).size(9).absolute().bottom(0).text_color(sheetColor ?? t.background);
+    // local: the pane's border runs on around the active tab: up its feet, its sides and over its top.
+    const footLine = side => svg(`mods/roundup-tabs/foot-${side}-line.svg`).w(10).h(9).absolute().bottom(0).text_color(t.border);
     const item = (c, i) => {
       const program = tabProgram(c), name = tabName(c, program);
       const ink = c.active ? sheetInk ?? t.foreground : t.muted;
       // local: sheet-tabs' tab (rounded top, the active one in the pane's color) instead of Roundup's pill.
       const tab = h_flex().id(`tab-${c.id}`).h(TAB_HEIGHT).px(13).gap(7).rounded_t(9).items_center().flex_none().text_size(12.8)
-        .when(c.active, el => el.bg(sheetColor ?? t.background).font_medium())
+        .when(c.active, el => el.bg(sheetColor ?? t.background).font_medium().border_t(1).border_l(1).border_r(1).border_color(t.border))
         .when(!(c.active && sheetColor), el => el.hover(s => s.bg(t.hover)))
         .text_color(ink)
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pressed = i; if (e.click_count === 2) run("tab.rename", { id: c.id }); })
@@ -134,7 +136,8 @@ export default class Tabs extends View {
           .on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); closeTab(c.id); }).child(svg("mods/pane/close.svg").size(12))));
       // local: the slot leaves room for the active tab's feet.
       return h_flex().id(`tab-slot-${c.id}`).relative().h(TAB_HEIGHT).items_start().flex_none()
-        .when(c.active, el => el.px(9).child(tab).child(foot("left").left(0)).child(foot("right").right(0)))
+        .when(c.active, el => el.px(9).child(tab).child(foot("left").left(0)).child(foot("right").right(0))
+          .child(footLine("left").left(0)).child(footLine("right").right(0)))
         .when(!c.active, el => el.child(tab));
     };
     const root = layout(), sidebar = find(root, "sidebar"), w = window();
