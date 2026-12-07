@@ -11,5 +11,11 @@
   "terminal_scroll_speed": 1.0,
   "ui_font": "Geist",
   "telemetry": false,
-  "minimum_contrast": 1.0
+  "minimum_contrast": 1.0,
+  "layouts": {
+    "main": {
+      "space_marks": "letter",
+      "helpers": "show"
+    }
+  }
 }

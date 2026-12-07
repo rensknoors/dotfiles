@@ -44,6 +44,28 @@ function icon(p, size, color) {
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
 }
 
+// local: Herdr's sheet-pane (0.1.19) colors: on a program's own background (my-main's header sets
+// program_background), black or white text and its shades instead of the theme's.
+function programInk(theme, background) {
+  const rgb = [1, 3, 5].map(i => parseInt(background.slice(i, i + 2), 16));
+  const linear = channel => {
+    const srgb = channel / 255;
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  };
+  const light = 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]);
+  const black = (light + 0.05) / 0.05;
+  const white = 1.05 / (light + 0.05);
+  const ink = black >= white ? 0 : 255;
+  const mix = weight => "#" + rgb.map(channel =>
+    Math.round(channel + (ink - channel) * weight).toString(16).padStart(2, "0")
+  ).join("");
+  const foreground = mix(1);
+  return {
+    ...theme, foreground, muted: foreground, dim: mix(0.78), hover: mix(0.12),
+    accent: foreground, working: foreground, blocked: foreground, done: foreground,
+  };
+}
+
 // Herdr's pane menu (`menu`, tab "pane") item for item, with Close pane going through closePane.
 // A terminal shown outside a tab (a layout terminal block, a window) has no pane to split, zoom or
 // close: its pane is the block's id. Those rows (`inTab`) go, as in Herdr's menu 0.1.14, and with
@@ -177,9 +199,11 @@ export default class Pane extends View {
   render(cx) {
     if (props()?.rename) return this.renderDialog();
     if (props()?.target) return menuView(this, menuRows(props().target), inTab(props().target) ? "pane" : null);
-    const t = theme();
     const p = this.me();
     if (!p) return div();
+    // local: the program's background, when it fills the pane (see programInk).
+    const background = p.program_background;
+    const t = background ? programInk(theme(), background) : theme();
     const given = givenName(p);
     const fallback = fallbackName(p);
     const name = given || fallback;
@@ -208,9 +232,9 @@ export default class Pane extends View {
       .px(10)
       .gap(8)
       .items_center()
-      .bg(t.background)
-      .border_b(1)
-      .border_color(t.border)
+      // local: no line under the header, and no fill of its own on a program's background:
+      // tab, header and program are one surface, as in Herdr's layout.
+      .when(!background, (el) => el.bg(t.background))
       .text_size(12)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
       .on_click(() => run("pane.focus", { pane }))

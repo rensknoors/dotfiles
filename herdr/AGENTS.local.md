@@ -35,6 +35,15 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   `.px(10)`, because `my-main` puts the skillshare and claude-context toggles right of the bar.
 - `roundup-tabs/main.js`, the Changes panel button: labelled `"Git"` with icon
   `mods/git/icons/branch.svg`, because that panel is Git In Changes (mod `git`, see below).
+- `roundup-tabs/main.js`, the tabs: drawn like Herdr's `sheet-tabs` (0.1.19). The active tab is
+  rounded on top, in the pane's color (or the program's, when one full-screen program fills the
+  tab), with foot curves into the pane below. The bar has no line under it, and its tabs sit at its
+  foot. `inkOn`, `mix` and `foot-left.svg` / `foot-right.svg` are copied from `sheet-tabs`.
+  `my-main`'s `work-body` has no top padding (an 8px `work-bottom` row under it instead), so the
+  tab meets the pane.
+- `roundup-pane/main.js`, the header: `programInk` copied from Herdr's `sheet-pane`. On a program's
+  background (`my-main` sets `program_background` on the header) it draws no fill of its own and
+  uses black/white ink. There's no line under the header either.
 - `roundup-preview/monospace.js`, a new file of my own: the Monospace syntax palette, copied from
   my old `git-diff/highlight.js`, which is gone now (`git-diff` is Git In Changes' diff pane). The
   palette lives only here.
