@@ -11,6 +11,7 @@ import { barModel, cardModel, chooseDensity, panelOnEnter } from "./lib/view.js"
 import { effectivePrefs, isOnBar, isShown, toggleOnBar, toggleProvider, toggleShowBars, toggleShowResetTime } from "./lib/prefs.js";
 import { parseSession, sessionOnBar, sessionView } from "./lib/session.js";
 import { nextState } from "./lib/state.js";
+import { PRICES_AS_OF } from "./lib/pricing.js";
 
 const MOD = "usage-limits";
 const KEY_STATE = "usage-limits.state";
@@ -240,7 +241,12 @@ export default class UsageLimits extends View {
         .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(v.title))
         .when(v.context.fill != null, (r) => r.child(usageBar(SESSION_BAR_W, v.context.fill, null, levelColor(v.context.level, t), t)))
         .child(div().flex_none().whitespace_nowrap().text_color(textColor(v.context.level, v.context.text, t)).child(`ctx ${v.context.text}`)))
-      .child(div().text_size(11).text_color(t.dim).child(stats));
+      .child(div().text_size(11).text_color(t.dim).child(stats))
+      .when(v.cost != null, (e) => e.child(h_flex().id("ul-cost").gap(6).items_center()
+        .tooltip(`What this session's tokens would cost at API list prices (as of ${PRICES_AS_OF}), subagents included. Your subscription isn't billed per token.`)
+        .child(div().flex_none().text_color(t.muted).child("API price"))
+        .child(div().flex_1().min_w(0).truncate().text_size(11).text_color(t.dim).child(v.cost.detail ?? ""))
+        .child(div().flex_none().whitespace_nowrap().text_color(v.cost.text === "—" ? t.dim : t.foreground).child(v.cost.text))));
   }
 
   iconButton(id, icon, label, enabled, onClick, t) {
@@ -309,12 +315,12 @@ export default class UsageLimits extends View {
       .child(div().h(1).bg(t.border).flex_none())
       .child(v_flex().gap(1)
         .child(div().font_semibold().pb(3).child("This session"))
-        .children(["Context", "Calls", "Compactions"].map((name) => {
+        .children(["Context", "Calls", "Compactions", "Cost"].map((name) => {
           const row = name.toLowerCase();
           return this.check(`s-${row}`, isOnBar(prefs, row), [div().text_color(t.foreground).child(name)],
             () => save(toggleOnBar(this.prefs(), row)), t);
         })))
-      .child(div().text_size(10.5).text_color(t.dim).child("Data: claude, codex and agy CLIs, numbers from session logs."));
+      .child(div().text_size(10.5).text_color(t.dim).child(`Data: claude, codex and agy CLIs, numbers from session logs. Cost: API list prices as of ${PRICES_AS_OF}; agy logs no token usage, so it has none.`));
   }
 
   render(cx) {

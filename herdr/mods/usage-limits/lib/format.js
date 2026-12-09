@@ -15,6 +15,15 @@ export function timeLeft(sec) {
   return `${m}m`;
 }
 
+// US$ at a precision that fits the bar: <$0.01, $0.42, $4.12, $41.2, $412, $4.1k.
+export function usd(n) {
+  if (n < 0.005) return "<$0.01";
+  if (n < 9.995) return `$${n.toFixed(2)}`;
+  if (n < 99.95) return `$${n.toFixed(1)}`;
+  if (n < 999.5) return `$${Math.round(n)}`;
+  return `$${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+}
+
 export function tokens(n) {
   if (n < 1000) return String(n);
   if (n < 999500) return `${Math.round(n / 1000)}k`;

@@ -1,7 +1,7 @@
 // What the person chose to see on the bar; the hover panel always shows everything.
 // Limits are opt-out lists, so anything new shows by itself. Session numbers are opt-in.
 // Prefs: { hidden: [providerId], showResetTime: bool,
-//          showBars: bool, sessionOnBar: ["context"|"calls"|"compactions"] }
+//          showBars: bool, sessionOnBar: ["context"|"calls"|"compactions"|"cost"] }
 // showResetTime: every window shows its time to reset, not only amber and red ones.
 // showBars: each limit has its bar when there's room; off, the bar shows numbers only.
 

@@ -167,3 +167,19 @@ an empty scratch folder, apply `git diff <recorded commit> <new commit> -- herdr
 to each of the four live mods, and re-remove any new lazygit code and redo the font bump. Done when every `// local:`
 change above is still there, `herdr-app check` passes for all four mods and `herdr-app status`
 shows no errors. Record the new commit above, then run `~/repos/dotfiles/herdr/sync.sh sync`.
+
+## Usage limits: API cost
+
+`usage-limits` (my own mod, the status bar's limits) also shows what the focused agent's session
+would cost at API list prices: an "API price" row under "This session" in the hover panel, and a
+`Cost` number on the bar when ticked under ⚙ → This session (off by default). It's an
+API-equivalent estimate; my plans aren't billed per token.
+
+- `helpers/session.sh` prints one `use model=… speed=… long=… in=… cw5=… cw1h=… cr=… out=…` line
+  per model after its stats line. Claude: every assistant message in the session file and its
+  `<session>/subagents/*.jsonl`, the last copy per message id. Codex: growth of
+  `total_token_usage` per `token_count`, credited to the latest `turn_context` model.
+- `lib/pricing.js` holds the prices by hand (`PRICES_AS_OF`). A model missing there shows as
+  "no price" and makes the sum a floor (`≥`); add a row when a new model turns up.
+- Antigravity has no cost: agy records no token usage I can read (its conversations are protobuf
+  in `~/.gemini/antigravity-cli/conversations/*.db`, without an input/output/cache usage block).
