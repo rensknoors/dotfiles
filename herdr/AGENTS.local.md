@@ -183,3 +183,14 @@ API-equivalent estimate; my plans aren't billed per token.
   "no price" and makes the sum a floor (`≥`); add a row when a new model turns up.
 - Antigravity has no cost: agy records no token usage I can read (its conversations are protobuf
   in `~/.gemini/antigravity-cli/conversations/*.db`, without an input/output/cache usage block).
+
+## Ticket title
+
+`ticket-title` (my own mod, a hidden float in `my-main`) names each agent's tab
+`<ticket> · <summary>`. `lookup.sh` finds the ticket from the agent's own checkout, not the
+shell's folder. It depends on `branch-handover.sh`: in an idle worktree it reads the branch
+the hook noted in `<worktree git dir>/handover-branch`, then the worktree's folder name
+(`my-worktree` names it after the key). It ignores a main checkout's branch while that
+branch is listed in a worktree's `handover-branch`, because it belongs to that worktree's
+agent. agy sets no terminal title, so its summary is its status message (`report.msg`, its
+conversation title).
