@@ -2,6 +2,7 @@
 
 ## Worktrees
 
+- Prefer a worktree for any change to a repository, instead of working in the main folder: other sessions may be working there at the same time.
 - A worktree lives under `<repo>/.claude/worktrees/<name>`, never next to the repository. The `branch-handover.sh` hook only hands a branch back to the main folder for worktrees there; elsewhere the branch stays locked.
 - Create one with `EnterWorktree` (`name`), so the session runs inside it. To branch off something other than the default branch, run `git worktree add .claude/worktrees/<name> -b <branch> <base>` and then `EnterWorktree` with `path`.
 - Run the work from the worktree as the session's directory, not through absolute paths from the main folder: the hooks read the session's directory.
