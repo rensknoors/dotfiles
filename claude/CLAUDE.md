@@ -1,5 +1,13 @@
 # Personal instructions
 
+## Links in chat
+
+- Always write pull requests and Jira tickets as markdown links in chat, with a short label and the URL out of sight. This holds for every mention, also when they came up earlier in the conversation. A bare "#57" or "MERLIN-519" is not enough.
+  - GitHub PR: [merlin-api PR #57](https://github.com/AgXeed/merlin-api/pull/57)
+  - Bitbucket PR: [agx_azure_iac PR #116](https://bitbucket.org/agxeed/agx_azure_iac/pull-requests/116)
+  - Jira ticket: [MERLIN-519](https://agxeed.atlassian.net/browse/MERLIN-519) (the same pattern for every project key on agxeed.atlassian.net)
+- Commit subjects, branch names and code stay plain text.
+
 ## Worktrees
 
 - Prefer a worktree for any change to a repository, instead of working in the main folder: other sessions may be working there at the same time.
