@@ -65,6 +65,11 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   panel"). Haiku writes it (`claude -p`, no tools or saved session), once per subject; it is kept in
   the mod's `localStorage` (`ticket.labels`). Until it's there, or when Claude can't be asked, the row
   shows the whole subject. To change the style, edit the prompt and rename the storage key.
+- `roundup-spaces/prs.js` and `pull-request.svg` (copied from `git`), new files of my own, with
+  `refreshPrs` and `prLinks` in `main.js`: after its label a ticket row shows my open PRs for that
+  key, in any repo (green, gray for a draft, a click opens it). A PR belongs to the keys in its
+  branch and title. One `gh api graphql` search (network) a minute, only while a ticket space exists
+  and the window shows.
 
 Record any new local change here, and mark it with a `// local:` comment in the code.
 

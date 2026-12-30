@@ -10,8 +10,9 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, HoverCard } from "gpui-base";
 // local: ticketSubject.
 import { place, alpha, badge, gitWhere, changesTip, ticketSubject, rebuilt as isRebuilt } from "./space-text.js";
-// local: shortLabel, and readTextFile and checking below.
+// local: shortLabel, openPrs, and readTextFile and checking below.
 import { shortLabel } from "./label.js";
+import { openPrs } from "./prs.js";
 import { spaces, machines, panes, terminals, agents, run, openOverlay, exec, hc, theme, settings, shared, setShared, watchFolder, readTextFile, checking, window, layout } from "herdr";
 import { parseStatus, parseRevParse } from "./git-parse.js";
 import { docValue, quicklook, fingerprint } from "./pane-map.js";
@@ -61,6 +62,8 @@ const GRACE = 200;
 const TICKET = /^[A-Z][A-Z0-9]*-\d+$/;
 const LABEL_RETRY = 600_000; // a subject without a short label is asked about again after this long
 const LABELS_KEPT = 100;
+const PRS_EVERY = 60_000; // how often GitHub is asked for the tickets' open PRs, while the window shows
+const PRS_SHOWN = 3;
 const WORD = { blocked: "needs you", done: "done", working: "working", idle: "idle" };
 
 // A terminal's title without the spinner or mark a program puts in front: Braille spinners
@@ -94,6 +97,8 @@ export default class Spaces extends View {
     this.subjects = {}; // subjectKey() -> the ticket's subject, null: it has no plan
     this.labels = JSON.parse(localStorage.getItem("ticket.labels") ?? "{}"); // subject -> its short label (label.js)
     this.asked = {}; // subject -> when its label was last asked for
+    this.prs = {}; // Jira key -> my open PRs for it (prs.js), as last read
+    this.prsAt = 0;
     this.unsure = new Set(); // where()s git couldn't answer for (a machine away)
     this.pending = new Set(); // where()s to look at next
     this.busy = {}; // pane -> an agent working or a program in front of its shell
@@ -155,6 +160,7 @@ export default class Spaces extends View {
     const due = this.due(now, sp, panes());
     if (due.size) this.refreshGit(due, cx);
     this.rereadDue(sp, cx);
+    this.refreshPrs(sp, now, cx); // local
     // local: a ticket space opened in a place git already answered for.
     for (const s of sp) {
       const g = this.git[this.at[s.id]];
@@ -332,6 +338,22 @@ export default class Spaces extends View {
       this.subjects[key] = ticketSubject(await readTextFile(`${repo.replace(/\/\.git$/, "")}/tasks/${name}/plan.md`, { on }));
     } catch {} // Its machine is away: keep what it showed. (No plan yet reads as null.)
     this.shorten(this.subjects[key], cx);
+  }
+
+  // local: the tickets' open PRs. Asked only while a ticket space exists and the window shows.
+  refreshPrs(sp, now, cx) {
+    if (checking() || now - this.prsAt < PRS_EVERY || !window()?.visible || !sp.some((s) => TICKET.test(s.name))) return;
+    this.prsAt = now;
+    cx.spawn(async (cx) => {
+      try {
+        const prs = await openPrs();
+        const changed = JSON.stringify(prs) !== JSON.stringify(this.prs);
+        this.prs = prs;
+        if (changed) cx.notify();
+      } catch (e) { // Keep what it showed.
+        console.error(`roundup-spaces: no pull requests: ${e?.message ?? e}`);
+      }
+    });
   }
 
   // local: asks for a subject's short label, once, on the side; the row shows the subject until then.
@@ -725,6 +747,23 @@ export default class Spaces extends View {
     return div().id(`subject-${id}`).min_w(0).truncate().text_size(11.5).text_color(t.muted).tooltip(subject).child(this.labels[subject] ?? subject);
   }
 
+  // local: a ticket's open PRs, after its label: green, or gray for a draft. A click opens one on GitHub.
+  prLinks(prs, t, id) {
+    const more = prs.slice(PRS_SHOWN);
+    const tip = (pr) => `${pr.repo} #${pr.number}${pr.draft ? " (draft)" : ""}: ${pr.title}`;
+    return h_flex().flex_none().gap(5).items_center().text_size(11.5)
+      .child(svg("mods/roundup-spaces/pull-request.svg").size(11).flex_none().text_color(prs.every((pr) => pr.draft) ? t.dim : t.ansi2))
+      .children(prs.slice(0, PRS_SHOWN).map((pr) => div().id(`pr-${id}-${pr.repo}-${pr.number}`).flex_none()
+        .text_color(pr.draft ? t.dim : t.ansi2).cursor_pointer().hover((s) => s.text_color(t.foreground))
+        .tooltip(tip(pr))
+        // Its press starts no drag of the row and doesn't show the space.
+        .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+        .on_click((_e, cx) => { cx.stop_propagation(); cx.open_url(pr.url); })
+        .child(`#${pr.number}`)))
+      .when(more.length > 0, (el) => el.child(div().id(`pr-more-${id}`).flex_none().text_color(t.dim)
+        .tooltip(more.map(tip).join("\n")).child(`+${more.length}`)));
+  }
+
   // How many agents run in the space. Gray while they all rest; else the color
   // of the most urgent one (blocked > done > working). One agent: its tooltip, and a click goes
   // to it. Two or more: the quicklook on hover.
@@ -863,7 +902,9 @@ export default class Spaces extends View {
     const fill = color.startsWith("#") ? color : (t[color] ?? t.accent);
     // local: a ticket's subject goes before its git line.
     const subject = g && TICKET.test(w.name) ? this.subjects[this.subjectKey(g, w.name)] : null;
-    const line = subject ? this.subjectLine(subject, t, w.id) : g ? this.gitLine(g, tree, w.name, t, w.id) : null;
+    const text = subject ? this.subjectLine(subject, t, w.id) : g ? this.gitLine(g, tree, w.name, t, w.id) : null;
+    const prs = TICKET.test(w.name) ? this.prs[w.name] : null;
+    const line = prs ? h_flex().min_w(0).gap(8).items_center().when(Boolean(text), (el) => el.child(text)).child(this.prLinks(prs, t, w.id)) : text;
     return this.draggable(v_flex()
       .relative()
       .id(`space-${w.id}`)
