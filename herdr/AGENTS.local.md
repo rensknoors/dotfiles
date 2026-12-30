@@ -54,6 +54,12 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   such a space a row of its own. It's for a TraXwise orchestrator per ticket: `scripts/start-task.sh`
   in `~/repos/traxwise` opens a space named after the key (`MERLIN-260`) in the main folder, which
   then sits under `Orchestrator`, as the ticket's worker spaces sit under `merlin-web` and `merlin-api`.
+- `roundup-spaces/main.js` (`TICKET`, `subjects`, `subjectKey`, `readSubject`, `subjectLine`, and their
+  uses in `checkNew`, `check` and `row`) and `ticketSubject` in `space-text.js`: a space named after a
+  Jira key shows the ticket's subject under its name, with the whole text as tooltip, instead of the
+  git line, which is the same for every ticket hub. The subject is the heading of
+  `tasks/<KEY>/plan.md` in the repo's main checkout, written by the hub's `plan-task` skill. Without a
+  plan the row keeps its git line.
 
 Record any new local change here, and mark it with a `// local:` comment in the code.
 

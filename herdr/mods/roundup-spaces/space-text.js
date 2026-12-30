@@ -47,6 +47,9 @@ export function gitWhere(g, tree, name) {
   const where = [repo, branch].filter(Boolean).join(" \u00b7 ");
   return !where && !g.ahead && !g.behind && !g.dirty ? null : where;
 }
+// local: a ticket's subject from its plan's first line: "# MERLIN-629 + MERLIN-622: The step list" gives
+// "The step list". Null when that line isn't a ticket heading.
+export const ticketSubject = (plan) => /^#\s+[A-Z][A-Z0-9]*-\d+[^:\n]*:[ \t]*(\S.*)/.exec(plan ?? "")?.[1].trim() ?? null;
 export const changesTip = (n) => `${n} uncommitted change${n === 1 ? "" : "s"}`;
 
 // A machine replaced by another at its address: Herdr's core says so in `why`.
