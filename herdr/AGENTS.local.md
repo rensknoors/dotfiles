@@ -60,6 +60,11 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   git line, which is the same for every ticket hub. The subject is the heading of
   `tasks/<KEY>/plan.md` in the repo's main checkout, written by the hub's `plan-task` skill. Without a
   plan the row keeps its git line.
+- `roundup-spaces/label.js`, a new file of my own, with `shorten`, `labels` and `asked` in `main.js`:
+  the row shows the subject as a label of at most 5 words, as short as possible ("Field details
+  panel"). Haiku writes it (`claude -p`, no tools or saved session), once per subject; it is kept in
+  the mod's `localStorage` (`ticket.labels`). Until it's there, or when Claude can't be asked, the row
+  shows the whole subject. To change the style, edit the prompt and rename the storage key.
 
 Record any new local change here, and mark it with a `// local:` comment in the code.
 

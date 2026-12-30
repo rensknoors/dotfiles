@@ -10,8 +10,9 @@ import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, HoverCard } from "gpui-base";
 // local: ticketSubject.
 import { place, alpha, badge, gitWhere, changesTip, ticketSubject, rebuilt as isRebuilt } from "./space-text.js";
-// local: readTextFile.
-import { spaces, machines, panes, terminals, agents, run, openOverlay, exec, hc, theme, settings, shared, setShared, watchFolder, readTextFile, window, layout } from "herdr";
+// local: shortLabel, and readTextFile and checking below.
+import { shortLabel } from "./label.js";
+import { spaces, machines, panes, terminals, agents, run, openOverlay, exec, hc, theme, settings, shared, setShared, watchFolder, readTextFile, checking, window, layout } from "herdr";
 import { parseStatus, parseRevParse } from "./git-parse.js";
 import { docValue, quicklook, fingerprint } from "./pane-map.js";
 
@@ -58,6 +59,8 @@ const ARM = 300;
 const GRACE = 200;
 // local: a space named after a Jira key shows that ticket's subject under its name, see `readSubject`.
 const TICKET = /^[A-Z][A-Z0-9]*-\d+$/;
+const LABEL_RETRY = 600_000; // a subject without a short label is asked about again after this long
+const LABELS_KEPT = 100;
 const WORD = { blocked: "needs you", done: "done", working: "working", idle: "idle" };
 
 // A terminal's title without the spinner or mark a program puts in front: Braille spinners
@@ -89,6 +92,8 @@ export default class Spaces extends View {
     this.checked = {}; // where() -> when it was last looked at
     // local: what each ticket space is about.
     this.subjects = {}; // subjectKey() -> the ticket's subject, null: it has no plan
+    this.labels = JSON.parse(localStorage.getItem("ticket.labels") ?? "{}"); // subject -> its short label (label.js)
+    this.asked = {}; // subject -> when its label was last asked for
     this.unsure = new Set(); // where()s git couldn't answer for (a machine away)
     this.pending = new Set(); // where()s to look at next
     this.busy = {}; // pane -> an agent working or a program in front of its shell
@@ -154,7 +159,7 @@ export default class Spaces extends View {
     for (const s of sp) {
       const g = this.git[this.at[s.id]];
       if (g && TICKET.test(s.name) && !(this.subjectKey(g, s.name) in this.subjects)) cx.spawn(async (cx) => {
-        await this.readSubject(g, s.name);
+        await this.readSubject(g, s.name, cx);
         cx.notify();
       });
     }
@@ -306,7 +311,7 @@ export default class Spaces extends View {
       this.git[key] = info;
       // local: a plan can be new or changed whenever the repo is.
       const tickets = new Set(spaces().filter((s) => this.at[s.id] === key && TICKET.test(s.name)).map((s) => s.name));
-      for (const name of tickets) await this.readSubject(info, name);
+      for (const name of tickets) await this.readSubject(info, name, cx);
       if (!on) this.watch(repo, cx);
     } catch {
       // Couldn't ask (the machine is away): keep what it showed, look again later.
@@ -319,13 +324,30 @@ export default class Spaces extends View {
   // (`tasks/<KEY>/plan.md`: "# MERLIN-550: The designed Combination picker").
   subjectKey(g, name) { return JSON.stringify([g.repo, name]); }
 
-  async readSubject(g, name) {
+  async readSubject(g, name, cx) {
     const key = this.subjectKey(g, name);
     this.subjects[key] ??= null;
     const [on, repo] = JSON.parse(g.repo);
     try {
       this.subjects[key] = ticketSubject(await readTextFile(`${repo.replace(/\/\.git$/, "")}/tasks/${name}/plan.md`, { on }));
     } catch {} // Its machine is away: keep what it showed. (No plan yet reads as null.)
+    this.shorten(this.subjects[key], cx);
+  }
+
+  // local: asks for a subject's short label, once, on the side; the row shows the subject until then.
+  shorten(subject, cx) {
+    if (checking() || !subject || this.labels[subject] || Date.now() - (this.asked[subject] ?? 0) < LABEL_RETRY) return;
+    this.asked[subject] = Date.now();
+    cx.spawn(async (cx) => {
+      try {
+        const label = await shortLabel(subject); // Others finish meanwhile: read this.labels only after it.
+        this.labels = Object.fromEntries([...Object.entries(this.labels), [subject, label]].slice(-LABELS_KEPT));
+        localStorage.setItem("ticket.labels", JSON.stringify(this.labels));
+        cx.notify();
+      } catch (e) {
+        console.error(`roundup-spaces: no short label for "${subject}": ${e?.message ?? e}`);
+      }
+    });
   }
 
   watch(repo, cx) {
@@ -700,7 +722,7 @@ export default class Spaces extends View {
   // local: under a ticket's name, instead of the git line: its hub sits in the main checkout, so that
   // line is the same for every ticket.
   subjectLine(subject, t, id) {
-    return div().id(`subject-${id}`).min_w(0).truncate().text_size(11.5).text_color(t.muted).tooltip(subject).child(subject);
+    return div().id(`subject-${id}`).min_w(0).truncate().text_size(11.5).text_color(t.muted).tooltip(subject).child(this.labels[subject] ?? subject);
   }
 
   // How many agents run in the space. Gray while they all rest; else the color
