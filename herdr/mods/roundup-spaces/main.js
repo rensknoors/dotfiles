@@ -820,8 +820,8 @@ export default class Spaces extends View {
       })
       .child(svg("mods/roundup-spaces/bot.svg").size(11))
       // local: the dots (see above).
-      .child(h_flex().flex_none().gap(2).items_start().children(dots.map((column) => v_flex().flex_none().gap(2)
-        .children(column.map((s) => div().size(6).flex_none().rounded(3).bg(dotColor(s)))))))
+      .child(h_flex().flex_none().gap(3).items_center()
+        .children(dots.map((s) => div().size(6).flex_none().rounded(3).bg(dotColor(s)))))
       .when(more > 0, (el) => el.child(`+${more}`));
     if (!many) return pill;
     // Only the badge entered last can have its card open. The card's layer is above popups: empty

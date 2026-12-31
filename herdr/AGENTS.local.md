@@ -72,7 +72,7 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   and the window shows.
 - `roundup-spaces/main.js` (`crewBadge`, two markers) and `badge()` in `space-text.js` (`dots`, `more`,
   `MAX_DOTS`): the agents badge is always gray, with the robot and a dot per agent in its status color,
-  most urgent first, in columns of two, then `+n` past 6. Upstream shows a number and colors the whole
+  most urgent first, in one row, then `+n` past 4. Upstream shows a number and colors the whole
   badge after the most urgent agent, so one done and one working read as "2 done". Keep one form for
   every case: mixing it with upstream's badge looked inconsistent.
 

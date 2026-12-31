@@ -25,7 +25,7 @@ const RANK = { blocked: 3, done: 2, working: 1, idle: 0 };
 export const rank = (status) => RANK[status] ?? 0;
 
 // local: the most agents the badge draws as dots.
-const MAX_DOTS = 6;
+const MAX_DOTS = 4;
 
 // The agents badge for their statuses (at least one): the most urgent (`top`), whether all
 // are idle (`calm`), and its tooltip, by urgency.
@@ -35,11 +35,10 @@ export function badge(statuses) {
   for (const s of statuses) counts[s] = (counts[s] ?? 0) + 1;
   const n = statuses.length;
   const tip = `${n} agent${n === 1 ? "" : "s"}: ` + Object.keys(counts).sort((a, b) => rank(b) - rank(a)).map((s) => `${counts[s]} ${s}`).join(", ");
-  // local: `dots`, the statuses the badge draws, most urgent first, in columns of two; `more`, how
-  // many agents are left over.
-  const drawn = [...statuses].sort((a, b) => rank(b) - rank(a)).slice(0, MAX_DOTS);
-  const dots = drawn.flatMap((_s, i) => (i % 2 ? [] : [drawn.slice(i, i + 2)]));
-  return { top, calm: rank(top) === 0, n, tip, dots, more: n - drawn.length };
+  // local: `dots`, the statuses the badge draws, most urgent first; `more`, how many agents are
+  // left over.
+  const dots = [...statuses].sort((a, b) => rank(b) - rank(a)).slice(0, MAX_DOTS);
+  return { top, calm: rank(top) === 0, n, tip, dots, more: n - dots.length };
 }
 
 // The git line's "repo · branch" for git answer `g` under the space `name`: the repo goes when
