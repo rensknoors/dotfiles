@@ -70,11 +70,11 @@ Every local change in a Roundup mod carries a `// local:` comment on the line ab
   key, in any repo (green, gray for a draft, a click opens it). A PR belongs to the keys in its
   branch and title. One `gh api graphql` search (network) a minute, only while a ticket space exists
   and the window shows.
-- `roundup-spaces/main.js` (`crewBadge`, two markers) and `badge()` in `space-text.js` (`dots`, `MAX_DOTS`):
-  when a space's agents differ in status, the badge is gray with the robot and a dot per agent in its
-  status color, most urgent first, in columns of two. Upstream colors the whole badge after the most
-  urgent agent, so one done and one working read as "2 done". With one status, or more than 6
-  agents, it's upstream's badge.
+- `roundup-spaces/main.js` (`crewBadge`, two markers) and `badge()` in `space-text.js` (`dots`, `more`,
+  `MAX_DOTS`): the agents badge is always gray, with the robot and a dot per agent in its status color,
+  most urgent first, in columns of two, then `+n` past 6. Upstream shows a number and colors the whole
+  badge after the most urgent agent, so one done and one working read as "2 done". Keep one form for
+  every case: mixing it with upstream's badge looked inconsistent.
 
 Record any new local change here, and mark it with a `// local:` comment in the code.
 

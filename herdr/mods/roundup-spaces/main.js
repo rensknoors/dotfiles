@@ -764,16 +764,13 @@ export default class Spaces extends View {
         .tooltip(more.map(tip).join("\n")).child(`+${more.length}`)));
   }
 
-  // How many agents run in the space. Gray while they all rest; else the color
-  // of the most urgent one (blocked > done > working). One agent: its tooltip, and a click goes
+  // The agents that run in the space, most urgent first (blocked > done > working). One agent: its tooltip, and a click goes
   // to it. Two or more: the quicklook on hover.
   crewBadge(w, crew, t) {
     const id = w.id;
-    // local: agents that differ in status get a dot each instead of the number, on a gray badge, so
-    // one that is done doesn't color the one still working.
-    const { top, calm, n, tip, dots } = badge(crew.map((a) => a.status));
-    const gray = calm || Boolean(dots);
-    const color = gray ? t.dim : tone(t, top);
+    // local: always a gray badge with a dot per agent in its status color, instead of a number on
+    // the most urgent one's color, so one that is done doesn't color the one still working.
+    const { tip, dots, more } = badge(crew.map((a) => a.status));
     const dotColor = (s) => (s === "idle" ? t.dim : tone(t, s));
     const many = crew.length > 1;
     const pill = h_flex()
@@ -786,8 +783,8 @@ export default class Spaces extends View {
       .rounded(9)
       .text_size(11)
       .font_semibold()
-      .bg(gray ? t.selected : alpha(color, "26") ?? t.selected)
-      .text_color(color)
+      .bg(t.selected)
+      .text_color(t.dim)
       .when(!many, (el) => el.tooltip(tip))
       .on_hover((on, cx) => {
         if (on) {
@@ -823,10 +820,9 @@ export default class Spaces extends View {
       })
       .child(svg("mods/roundup-spaces/bot.svg").size(11))
       // local: the dots (see above).
-      .child(dots
-        ? h_flex().flex_none().gap(3).items_start().children(dots.map((column) => v_flex().flex_none().gap(3)
-          .children(column.map((s) => div().size(5).flex_none().rounded(3).bg(dotColor(s))))))
-        : String(n));
+      .child(h_flex().flex_none().gap(2).items_start().children(dots.map((column) => v_flex().flex_none().gap(2)
+        .children(column.map((s) => div().size(6).flex_none().rounded(3).bg(dotColor(s)))))))
+      .when(more > 0, (el) => el.child(`+${more}`));
     if (!many) return pill;
     // Only the badge entered last can have its card open. The card's layer is above popups: empty
     // while the menu is open, after a jump and during a drag.

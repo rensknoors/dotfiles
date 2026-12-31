@@ -35,12 +35,11 @@ export function badge(statuses) {
   for (const s of statuses) counts[s] = (counts[s] ?? 0) + 1;
   const n = statuses.length;
   const tip = `${n} agent${n === 1 ? "" : "s"}: ` + Object.keys(counts).sort((a, b) => rank(b) - rank(a)).map((s) => `${counts[s]} ${s}`).join(", ");
-  // local: `dots`, for a badge whose agents differ in status: their statuses, most urgent first, in
-  // columns of two. Null when they are all the same, or too many to draw (the badge shows its number).
-  const sorted = [...statuses].sort((a, b) => rank(b) - rank(a));
-  const mixed = Object.keys(counts).length > 1 && n <= MAX_DOTS;
-  const dots = mixed ? sorted.flatMap((_s, i) => (i % 2 ? [] : [sorted.slice(i, i + 2)])) : null;
-  return { top, calm: rank(top) === 0, n, tip, dots };
+  // local: `dots`, the statuses the badge draws, most urgent first, in columns of two; `more`, how
+  // many agents are left over.
+  const drawn = [...statuses].sort((a, b) => rank(b) - rank(a)).slice(0, MAX_DOTS);
+  const dots = drawn.flatMap((_s, i) => (i % 2 ? [] : [drawn.slice(i, i + 2)]));
+  return { top, calm: rank(top) === 0, n, tip, dots, more: n - drawn.length };
 }
 
 // The git line's "repo · branch" for git answer `g` under the space `name`: the repo goes when
