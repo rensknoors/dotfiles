@@ -769,8 +769,12 @@ export default class Spaces extends View {
   // to it. Two or more: the quicklook on hover.
   crewBadge(w, crew, t) {
     const id = w.id;
-    const { top, calm, n, tip } = badge(crew.map((a) => a.status));
-    const color = calm ? t.dim : tone(t, top);
+    // local: agents that differ in status get a dot each instead of the number, on a gray badge, so
+    // one that is done doesn't color the one still working.
+    const { top, calm, n, tip, dots } = badge(crew.map((a) => a.status));
+    const gray = calm || Boolean(dots);
+    const color = gray ? t.dim : tone(t, top);
+    const dotColor = (s) => (s === "idle" ? t.dim : tone(t, s));
     const many = crew.length > 1;
     const pill = h_flex()
       .id(`crew-${id}`)
@@ -782,7 +786,7 @@ export default class Spaces extends View {
       .rounded(9)
       .text_size(11)
       .font_semibold()
-      .bg(calm ? t.selected : alpha(color, "26") ?? t.selected)
+      .bg(gray ? t.selected : alpha(color, "26") ?? t.selected)
       .text_color(color)
       .when(!many, (el) => el.tooltip(tip))
       .on_hover((on, cx) => {
@@ -818,7 +822,11 @@ export default class Spaces extends View {
         cx.notify();
       })
       .child(svg("mods/roundup-spaces/bot.svg").size(11))
-      .child(String(n));
+      // local: the dots (see above).
+      .child(dots
+        ? h_flex().flex_none().gap(3).items_start().children(dots.map((column) => v_flex().flex_none().gap(3)
+          .children(column.map((s) => div().size(5).flex_none().rounded(3).bg(dotColor(s))))))
+        : String(n));
     if (!many) return pill;
     // Only the badge entered last can have its card open. The card's layer is above popups: empty
     // while the menu is open, after a jump and during a drag.
